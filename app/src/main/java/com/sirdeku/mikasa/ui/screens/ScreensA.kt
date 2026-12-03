@@ -37,6 +37,8 @@ import com.sirdeku.mikasa.ui.components.StatusChip
 import com.sirdeku.mikasa.ui.components.modeLabel
 import com.sirdeku.mikasa.ui.theme.MikasaColors
 
+
+
 @Composable
 fun HomeScreen(onOpenChat: () -> Unit) {
     val vm: HomeViewModel = viewModel()
@@ -45,73 +47,111 @@ fun HomeScreen(onOpenChat: () -> Unit) {
     val memories by vm.memories.collectAsStateWithLifecycle()
     val recoveries by vm.recoveries.collectAsStateWithLifecycle()
 
+    val openTasks = tasks.filter { it.state == "OPEN" }
+
     LazyColumn(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Column(modifier = Modifier.padding(top = 12.dp)) {
-                Text(
-                    text = "अस्सलामुअलैकुम, Deku Sir.",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MikasaColors.TextPrimary
-                )
-                Text(
-                    text = "MIKASA GPT V1 · BrainCore offline",
-                    fontSize = 12.sp,
-                    color = MikasaColors.TextSecondary
-                )
+            Column(modifier = Modifier.padding(top = 16.dp)) {
+                Text("MIKASA GPT V1", fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold, color = MikasaColors.Cyan)
+                Spacer(modifier = Modifier.height(5.dp))
+                Text("Assalamualaikum, Deku Sir.", fontSize = 23.sp,
+                    fontWeight = FontWeight.Bold, color = MikasaColors.TextPrimary)
+                Text("Your personal AI system is ready.", fontSize = 13.sp,
+                    color = MikasaColors.TextSecondary)
             }
         }
+
         item {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                MikasaCore(mode = com.sirdeku.mikasa.braincore.model.AppMode.OFFLINE, activity = CoreActivity.IDLE)
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatusChip("Offline")
-                    StatusChip("No model", MikasaColors.Danger)
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("MIKASA CORE", fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold, color = MikasaColors.Cyan)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MikasaCore(
+                        mode = com.sirdeku.mikasa.braincore.model.AppMode.OFFLINE,
+                        activity = CoreActivity.IDLE
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Device is in offline mode", fontSize = 13.sp,
+                        color = MikasaColors.TextPrimary)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatusChip("Offline")
+                        StatusChip("Model not installed", MikasaColors.Danger)
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Local AI model is not installed yet.",
+                        fontSize = 11.sp, color = MikasaColors.TextSecondary)
                 }
             }
         }
+
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard("Tasks", tasks.count { it.state == "OPEN" }.toString(), Modifier.weight(1f))
+            Text("YOUR ACTIVITY", fontSize = 12.sp,
+                fontWeight = FontWeight.Bold, color = MikasaColors.Cyan)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                StatCard("Tasks", openTasks.size.toString(), Modifier.weight(1f))
                 StatCard("Notes", notes.size.toString(), Modifier.weight(1f))
-                StatCard("Memories", memories.count { it.approved }.toString(), Modifier.weight(1f))
+                StatCard("Memories",
+                    memories.count { it.approved }.toString(),
+                    Modifier.weight(1f))
             }
         }
+
         item {
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column {
-                    Text("Today", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = MikasaColors.TextPrimary)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    val open = tasks.filter { it.state == "OPEN" }.take(3)
-                    if (open.isEmpty()) {
-                        Text("कोई खुला काम नहीं है।", fontSize = 13.sp, color = MikasaColors.TextSecondary)
+                    Text("TODAY'S FOCUS", fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold, color = MikasaColors.Cyan)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    if (openTasks.isEmpty()) {
+                        Text("No pending tasks. You're all caught up!",
+                            fontSize = 13.sp, color = MikasaColors.TextSecondary)
                     } else {
-                        open.forEach { Text("• ${it.title}", fontSize = 13.sp, color = MikasaColors.TextPrimary) }
+                        openTasks.take(4).forEach { task ->
+                            Text("•  ${task.title}", fontSize = 13.sp,
+                                color = MikasaColors.TextPrimary)
+                            Spacer(modifier = Modifier.height(6.dp))
+                        }
                     }
                     if (recoveries > 0) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text("$recoveries interrupted item(s) recovered.", fontSize = 12.sp, color = MikasaColors.Cyan)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("$recoveries interrupted item(s) recovered.",
+                            fontSize = 12.sp, color = MikasaColors.Cyan)
                     }
                 }
             }
         }
+
         item {
             Button(
                 onClick = onOpenChat,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = MikasaColors.NeonPurple, contentColor = Color.Black)
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MikasaColors.NeonPurple,
+                    contentColor = Color.Black
+                )
             ) {
-                Text("Open AI Chat")
+                Text("OPEN MIKASA AI CHAT", fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold)
             }
         }
-        item { Spacer(modifier = Modifier.height(24.dp)) }
+
+        item {
+            Text("MIKASA · Built for your everyday tasks",
+                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                fontSize = 11.sp, color = MikasaColors.TextSecondary)
+        }
     }
 }
 
@@ -119,7 +159,8 @@ fun HomeScreen(onOpenChat: () -> Unit) {
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
     GlassCard(modifier = modifier) {
         Column {
-            Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MikasaColors.NeonPurple)
+            Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                color = MikasaColors.NeonPurple)
             Text(label, fontSize = 11.sp, color = MikasaColors.TextSecondary)
         }
     }
