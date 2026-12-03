@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MIKASA GPT V1</string>
+    <string name="greeting">अस्सलामुअलैकुम, Deku Sir.</string>
+    <string name="home">होम</string>
+    <string name="chat">चैट</string>
+    <string name="brain">ब्रेन</string>
+    <string name="memory">मेमोरी</string>
+    <string name="tools">टूल्स</string>
+    <string name="skills">स्किल्स</string>
+    <string name="projects">प्रोजेक्ट्स</string>
+    <string name="files">फाइलें</string>
+    <string name="voice">आवाज़</string>
+    <string name="models">मॉडल</string>
+    <string name="settings">सेटिंग्स</string>
+    <string name="privacy">प्राइवेसी</string>
+</resources>
